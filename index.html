@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Will You Be My Valentine?</title>
+
+<style>
+  :root{
+    --text: rgba(255,255,255,0.95);
+    --muted: rgba(255,255,255,0.78);
+    --card: rgba(0,0,0,0.22);
+    --border: rgba(255,255,255,0.18);
+    --shadow: 0 18px 60px rgba(0,0,0,0.35);
+  }
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    color:var(--text);
+    overflow:hidden;
+
+    background:
+      radial-gradient(1200px 700px at 20% 15%, rgba(255,255,255,0.08), transparent 60%),
+      radial-gradient(900px 600px at 80% 70%, rgba(255,180,200,0.15), transparent 55%),
+      linear-gradient(145deg, #7f0000, #b3002d, #ff003c);
+  }
+
+  .card{
+    width:min(720px, 95vw);
+    background:var(--card);
+    border:1px solid var(--border);
+    backdrop-filter: blur(12px);
+    padding:30px;
+    border-radius:22px;
+    text-align:center;
+    box-shadow: var(--shadow);
+    position:relative;
+    z-index:2;
+  }
+
+  h1{
+    margin:0 0 10px;
+    font-size: clamp(28px, 4vw, 40px);
+    letter-spacing:-0.02em;
+  }
+  p{
+    margin:0 0 18px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+
+  .btnRow{
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-top:10px;
+    position:relative;
+  }
+
+  button{
+    border:none;
+    padding:12px 18px;
+    border-radius:16px;
+    font-size:16px;
+    cursor:pointer;
+    min-width:160px;
+    transition: transform .15s ease, filter .15s ease;
+    user-select:none;
+    touch-action: manipulation;
+  }
+
+  #yesBtn{
+    background:#22c55e;
+    color:#041f0f;
+    font-weight:900;
+    box-shadow: 0 12px 26px rgba(34,197,94,0.20);
+    z-index:2;
+  }
+  #yesBtn:hover{ transform: translateY(-1px) scale(1.01); filter:brightness(1.02); }
+
+  #noBtn{
+    background: rgba(255,255,255,0.18);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.28);
+    z-index:2;
+    position: static;
+
+    transition: left 210ms ease-out, top 210ms ease-out, transform 210ms ease-out;
+    will-change: left, top, transform;
+  }
+
+  .hint{
+    margin-top:14px;
+    font-size:13px;
+    color: rgba(255,255,255,0.8);
+    min-height: 18px;
+  }
+  .success{
+    display:none;
+    margin-top:18px;
+    padding:14px;
+    border-radius:16px;
+    background:rgba(34,197,94,0.18);
+    border:1px solid rgba(34,197,94,0.35);
+  }
+
+  /* Confetti */
+  .confetti{
+    position:fixed;
+    top:-12px;
+    width:10px;
+    height:14px;
+    border-radius:2px;
+    opacity:0.95;
+    pointer-events:none;
+    z-index:20000;
+    animation: confettiFall 1200ms linear forwards;
+    transform: translateX(0) rotate(0deg);
+  }
+  @keyframes confettiFall{
+    to{
+      transform: translate(var(--dx), 105vh) rotate(var(--rot));
+      opacity:0.9;
+    }
+  }
+
+  /* Modal */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.72);
+    display:none;
+    place-items:center;
+    z-index:10000;
+    padding:16px;
+  }
+  .modal{
+    width:min(920px, 95vw);
+    background: rgba(20,0,12,0.96);
+    border-radius:18px;
+    border:1px solid rgba(255,255,255,0.18);
+    overflow:hidden;
+    box-shadow: var(--shadow);
+  }
+  .modalHeader{
+    padding:14px 18px;
+    border-bottom:1px solid rgba(255,255,255,0.16);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .modalHeader strong{
+    font-size:14px;
+    letter-spacing:0.02em;
+  }
+  .xbtn{
+    background:transparent;
+    color: rgba(255,255,255,0.85);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:12px;
+    padding:6px 10px;
+    min-width:auto;
+  }
+
+  .tcBox{
+    height: 360px;
+    overflow:auto;
+    padding:16px 18px;
+    font-size:14px;
+    line-height:1.62;
+    color: rgba(255,255,255,0.84);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .tcBox::-webkit-scrollbar{ width:0; height:0; }
+
+  .modalFooter{
+    padding:14px 18px;
+    border-top:1px solid rgba(255,255,255,0.16);
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+  }
+  .primary{
+    background:#22c55e;
+    color:#041f0f;
+    font-weight:900;
+  }
+  .primary:disabled{
+    opacity:0.45;
+    cursor:not-allowed;
+    filter: grayscale(1);
+  }
+</style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Will you be my Valentine? 💘</h1>
+    <p id="subtitle">Choose <b>Yes</b> or <b>No</b>. (It starts normal…)</p>
+
+    <div class="btnRow">
+      <button id="yesBtn">Yes 💚</button>
+      <button id="noBtn">No 😐</button>
+    </div>
+
+    <div class="hint" id="hint"></div>
+    <div class="success" id="success">🎉 Correct answer detected. Unlimited hugs unlocked.</div>
+  </div>
+
+  <div class="overlay" id="overlay" aria-modal="true" role="dialog">
+    <div class="modal">
+      <div class="modalHeader">
+        <strong>Valentine Terms & Conditions (Absurdly Long)</strong>
+        <button class="xbtn" id="closeX" aria-label="Close">✕</button>
+      </div>
+      <div class="tcBox" id="tcBox"></div>
+      <div class="modalFooter">
+        <button class="primary" id="agreeBtn" disabled>I Agree (I definitely read it)</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const noBtn   = document.getElementById("noBtn");
+  const yesBtn  = document.getElementById("yesBtn");
+  const hint    = document.getElementById("hint");
+  const success = document.getElementById("success");
+
+  const overlay = document.getElementById("overlay");
+  const tcBox   = document.getElementById("tcBox");
+  const agreeBtn= document.getElementById("agreeBtn");
+  const closeX  = document.getElementById("closeX");
+
+  // ===== Movement tuning =====
+  const DETECT_RADIUS = 105;     // how close your cursor must be before it runs
+  const COOLDOWN_MS   = 180;     // lower = more frantic
+  const ARM_DELAY_MS  = 450;     // delay before first run feels "fair"
+  const EDGE_PADDING  = 10;      // keep away from region edges
+  const TRIES         = 36;      // random search tries for best point
+
+  // region is centered on the card but NEVER allowed to collapse too small
+  const REGION_REL_CARD = 0.62;  // 0.45 tighter, 0.75 looser
+  const REGION_MIN_W    = 280;   // px
+  const REGION_MIN_H    = 200;   // px
+
+  const taunts = [
+    "Nope 🙂","Nice try.","Absolutely not.","You almost had it.",
+    "Try again 😭","This button has places to be.","Still no."
+  ];
+
+  let lastMoveAt = 0;
+  let escapes = 0;
+  let noIsFloating = false;
+
+  // ✅ important: keep layout stable when NO becomes fixed
+  let noPlaceholder = null;
+
+  // ✅ cache an anchor rect (so region doesn't shrink when NO is removed from flow)
+  let cachedAnchorRect = null;
+
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+  function viewportSize(){
+    if (window.visualViewport) return { w: window.visualViewport.width, h: window.visualViewport.height };
+    return { w: window.innerWidth, h: window.innerHeight };
+  }
+
+  function getBtnRect(){ return noBtn.getBoundingClientRect(); }
+
+  function getBtnCenter(){
+    const r = getBtnRect();
+    return { x: r.left + r.width/2, y: r.top + r.height/2 };
+  }
+
+  // Region: centered on the card (cached), clamped within viewport, minimum size enforced
+  function safeRegionBounds(){
+    const vp = viewportSize();
+    const r  = getBtnRect();
+    const card = document.querySelector(".card").getBoundingClientRect();
+
+    // Use cached rect once NO starts floating so region stays stable
+    const anchor = (noIsFloating && cachedAnchorRect) ? cachedAnchorRect : card;
+
+    let regionW = Math.max(REGION_MIN_W, anchor.width  * REGION_REL_CARD);
+    let regionH = Math.max(REGION_MIN_H, anchor.height * REGION_REL_CARD);
+
+    // Clamp region to viewport (leave some breathing room)
+    regionW = Math.min(regionW, vp.w - 40);
+    regionH = Math.min(regionH, vp.h - 40);
+
+    let regionLeft = (anchor.left + anchor.width/2) - regionW/2;
+    let regionTop  = (anchor.top  + anchor.height/2) - regionH/2;
+
+    // Keep region inside viewport
+    regionLeft = clamp(regionLeft, 20, vp.w - regionW - 20);
+    regionTop  = clamp(regionTop,  20, vp.h - regionH - 20);
+
+    const regionRight  = regionLeft + regionW;
+    const regionBottom = regionTop  + regionH;
+    const STEP_PX = 190;    // how far it jumps each time
+    const JITTER_PX = 70;   // randomness so it feels alive
+
+
+    const minX = regionLeft  + EDGE_PADDING + r.width/2;
+    const maxX = regionRight - EDGE_PADDING - r.width/2;
+    const minY = regionTop   + EDGE_PADDING + r.height/2;
+    const maxY = regionBottom- EDGE_PADDING - r.height/2;
+
+    return {
+      minX: Math.min(minX, maxX),
+      maxX: Math.max(minX, maxX),
+      minY: Math.min(minY, maxY),
+      maxY: Math.max(minY, maxY),
+      usableW: Math.max(1, (Math.max(minX, maxX) - Math.min(minX, maxX))),
+      usableH: Math.max(1, (Math.max(minY, maxY) - Math.min(minY, maxY))),
+      vpW: vp.w,
+      vpH: vp.h
+    };
+  }
+
+  function setNoFixedAtCenterPx(cx, cy){
+    const b = safeRegionBounds();
+    const x = clamp(cx, b.minX, b.maxX);
+    const y = clamp(cy, b.minY, b.maxY);
+    noBtn.style.left = x + "px";
+    noBtn.style.top  = y + "px";
+    noBtn.style.transform = "translate(-50%,-50%)";
+  }
+
+  function snapInsideRegion(){
+    if(!noIsFloating) return;
+    const b = safeRegionBounds();
+    const c = getBtnCenter();
+    setNoFixedAtCenterPx(clamp(c.x, b.minX, b.maxX), clamp(c.y, b.minY, b.maxY));
+  }
+
+  function ensurePlaceholder(){
+    if(noPlaceholder) return;
+    const r = getBtnRect();
+    noPlaceholder = document.createElement("span");
+    noPlaceholder.style.display = "inline-block";
+    noPlaceholder.style.width  = r.width + "px";
+    noPlaceholder.style.height = r.height + "px";
+    noPlaceholder.style.margin = "0";
+    // put placeholder where the button used to be so card layout doesn't change
+    noBtn.insertAdjacentElement("afterend", noPlaceholder);
+  }
+
+  function makeNoFloatIfNeeded(){
+    if(noIsFloating) return;
+
+    // cache anchor BEFORE removing NO from layout
+    cachedAnchorRect = document.querySelector(".card").getBoundingClientRect();
+
+    ensurePlaceholder();
+
+    const r = getBtnRect();
+    noBtn.style.position = "fixed";
+    noBtn.style.zIndex = "9999";
+    noBtn.style.margin = "0";
+    noBtn.style.transform = "translate(-50%,-50%)";
+
+    setNoFixedAtCenterPx(r.left + r.width/2, r.top + r.height/2);
+    noIsFloating = true;
+
+    // Safety snap after layout settles
+    requestAnimationFrame(snapInsideRegion);
+    setTimeout(snapInsideRegion, 0);
+  }
+
+  function pickFarVisiblePointFrom(cx, cy){
+  const b = safeRegionBounds();
+
+  // current button center
+  const btn = getBtnCenter();
+
+  // direction from cursor -> button (so we move further away from cursor)
+  let dx = btn.x - cx;
+  let dy = btn.y - cy;
+
+  // if cursor exactly on center (rare), pick a random direction
+  if (Math.hypot(dx, dy) < 0.001) {
+    const a = Math.random() * Math.PI * 2;
+    dx = Math.cos(a);
+    dy = Math.sin(a);
+  } else {
+    const inv = 1 / Math.hypot(dx, dy);
+    dx *= inv;
+    dy *= inv;
+  }
+
+  // propose new point: push away + add jitter
+  let x = btn.x + dx * STEP_PX + (Math.random() * 2 - 1) * JITTER_PX;
+  let y = btn.y + dy * STEP_PX + (Math.random() * 2 - 1) * JITTER_PX;
+
+  // clamp inside region
+  x = clamp(x, b.minX, b.maxX);
+  y = clamp(y, b.minY, b.maxY);
+
+  // if clamping caused no movement (can happen at edges), jump to a random region point
+  const moved = Math.hypot(x - btn.x, y - btn.y);
+  if (moved < 25) {
+    const usableW = Math.max(1, b.maxX - b.minX);
+    const usableH = Math.max(1, b.maxY - b.minY);
+    x = b.minX + Math.random() * usableW;
+    y = b.minY + Math.random() * usableH;
+  }
+
+  return { x, y };
+}
+
+
+    // ✅ hard fallback: opposite corner if not far enough
+    if(best.d < requiredMin){
+      const left = cx < (b.minX + usableW/2);
+      const top  = cy < (b.minY + usableH/2);
+      best.x = left ? b.maxX : b.minX;
+      best.y = top  ? b.maxY : b.minY;
+    }
+
+    best.x = clamp(best.x, b.minX, b.maxX);
+    best.y = clamp(best.y, b.minY, b.maxY);
+    return best;
+  }
+
+  function maybeRun(e){
+    const now = performance.now();
+
+    // if already floating, ensure it never drifts out on viewport changes
+    if(noIsFloating) snapInsideRegion();
+
+    const c = getBtnCenter();
+    const dist = Math.hypot(e.clientX - c.x, e.clientY - c.y);
+    if(dist > DETECT_RADIUS) return;
+
+    makeNoFloatIfNeeded();
+
+    if(escapes === 0 && now - lastMoveAt < ARM_DELAY_MS) return;
+    if(now - lastMoveAt < COOLDOWN_MS) return;
+
+    lastMoveAt = now;
+    escapes++;
+    hint.textContent = taunts[escapes % taunts.length];
+
+    const pt = pickFarVisiblePointFrom(e.clientX, e.clientY);
+    setNoFixedAtCenterPx(pt.x, pt.y);
+  }
+
+  window.addEventListener("mousemove", maybeRun, { passive:true });
+
+  window.addEventListener("touchstart", (e) => {
+    const t = e.touches[0];
+    maybeRun({ clientX: t.clientX, clientY: t.clientY });
+  }, { passive:true });
+
+  // if user actually gets onto the button, run immediately
+  noBtn.addEventListener("mouseenter", (e) => {
+    makeNoFloatIfNeeded();
+    maybeRun(e);
+  });
+
+  window.addEventListener("resize", () => {
+    // update cached anchor on resize so it stays centered-ish
+    if(noIsFloating){
+      cachedAnchorRect = document.querySelector(".card").getBoundingClientRect();
+      snapInsideRegion();
+    }
+  });
+
+  // Clicking NO opens terms
+  noBtn.addEventListener("click", () => openModal());
+
+  // Confetti
+  function confettiBurst(count=170){
+    const vp = viewportSize();
+    for(let i=0;i<count;i++){
+      const c = document.createElement("div");
+      c.className = "confetti";
+      const hue = Math.floor(Math.random()*360);
+      c.style.background = `hsl(${hue} 90% 60%)`;
+      c.style.left = Math.round(Math.random()*vp.w) + "px";
+      c.style.setProperty("--dx", (Math.random()*380 - 190) + "px");
+      c.style.setProperty("--rot", (Math.random()*720 - 360) + "deg");
+      c.style.animationDuration = (900 + Math.random()*700) + "ms";
+      c.style.width  = (6 + Math.random()*10) + "px";
+      c.style.height = (8 + Math.random()*14) + "px";
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), 1800);
+    }
+  }
+
+  yesBtn.addEventListener("click", () => {
+    success.style.display = "block";
+    hint.textContent = "";
+    confettiBurst(180);
+  });
+
+  // Terms + reread gag
+  let rereadCount = 0;
+
+  function buildTerms(reread){
+    tcBox.innerHTML = "";
+
+    const top = document.createElement("p");
+    top.innerHTML =
+      reread
+        ? `<b>Oops… servers down.</b> 😭 Guess you’ll have to read it again.<br>
+           (Attempt #${rereadCount + 1}) Scroll to the bottom to enable “I Agree”… again.`
+        : `<b>Congratulations.</b> You clicked “No”. This triggered the Emergency Romance Compliance Protocol™.<br>
+           To proceed with “No”, you must read every clause below and scroll to the bottom.`;
+    tcBox.appendChild(top);
+
+    const CLAUSES = 6500;
+    const salt = (Math.random() * 1000) | 0;
+
+    for(let i=1; i<=CLAUSES; i++){
+      const p = document.createElement("p");
+      const extra =
+        (i + salt) % 13 === 0 ? " Also: user agrees to snacks." :
+        (i + salt) % 17 === 0 ? " Also: user agrees the creator is adorable." :
+        "";
+      p.textContent =
+        `Clause ${i}: By attempting to select “No”, user acknowledges that they are joking, ` +
+        `that the creator is irresistibly cute, and that all Valentine-related obligations ` +
+        `including hugs, date nights, and affectionate behaviour are binding under the Court of Love™.` +
+        extra;
+      tcBox.appendChild(p);
+    }
+
+    const end = document.createElement("p");
+    end.innerHTML = "<b>End of Terms.</b> If you reached this, you deserve a trophy. 🏆";
+    tcBox.appendChild(end);
+
+    tcBox.scrollTop = 0;
+    agreeBtn.disabled = true;
+  }
+
+  function openModal(){
+    overlay.style.display = "grid";
+    rereadCount = 0;
+    buildTerms(false);
+  }
+
+  function closeModal(){ overlay.style.display = "none"; }
+
+  closeX.addEventListener("click", closeModal);
+  overlay.addEventListener("click", (e) => { if(e.target === overlay) closeModal(); });
+
+  tcBox.addEventListener("scroll", () => {
+    const nearBottom = tcBox.scrollTop + tcBox.clientHeight >= tcBox.scrollHeight - 6;
+    agreeBtn.disabled = !nearBottom;
+  });
+
+  agreeBtn.addEventListener("click", () => {
+    if (rereadCount < 1) {
+      rereadCount++;
+      buildTerms(true);
+      return;
+    }
+    closeModal();
+    hint.textContent = "Your ‘No’ request has been received and will be processed in 3–5 business years.";
+  });
+</script>
+</body>
+</html>
